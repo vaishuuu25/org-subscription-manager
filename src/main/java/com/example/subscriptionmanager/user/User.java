@@ -1,0 +1,82 @@
+package com.example.subscriptionmanager.user;
+
+import com.example.subscriptionmanager.organisation.Organisation;
+import jakarta.persistence.*;
+
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name="users")
+public class User {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private String name;
+
+    @Column(nullable = false,unique = true)
+    private String email;
+
+    @Column(nullable = false)
+    private String passwordHash;
+
+    @ManyToOne()
+    @JoinColumn(name="organisation_id")
+    private Organisation organisation;
+
+    @Column(nullable = false,updatable = false)
+    private LocalDateTime createdAt;
+
+    public User(String name,String email,String passwordHash){
+        this.name=name;
+        this.email=email;
+        this.passwordHash=passwordHash;
+    }
+    protected User(){}   // JPA needs a no-argument constructor
+
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getPasswordHash() {
+        return passwordHash;
+    }
+
+    public Organisation getOrganisation() {
+        return organisation;
+    }
+
+    public void setOrganisation(Organisation organisation) {
+        this.organisation = organisation;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+
+    @PrePersist
+    public void prePersist() {
+        this.createdAt = LocalDateTime.now();
+    }
+
+}
