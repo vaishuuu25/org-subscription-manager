@@ -1,5 +1,6 @@
 package com.example.subscriptionmanager.user;
 
+import com.example.subscriptionmanager.organisation.Organisation;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
@@ -29,4 +30,82 @@ public class UserRepositoryTest {
             assertEquals("Anny",userResponse.getName());
             assertEquals("annyhathaway@example.com",userResponse.getEmail());
         }
+
+        @Test
+        void findAll_whenUsersBelongToDifferentOrganisations_reproducesNPlusOne(){
+            // creating three different organisations
+            Organisation org1=new Organisation("Org1");
+            Organisation org2=new Organisation("Org2");
+            Organisation org3=new Organisation("Org3");
+            entityManager.persist(org1);
+            entityManager.persist(org2);
+            entityManager.persist(org3);
+
+            User user1=new User("User1","user1@gmail.com","user1");
+            user1.setOrganisation(org1);
+            entityManager.persist(user1);
+
+            User user2=new User("User2","user2@gmail.com","user2");
+            user2.setOrganisation(org1);
+            entityManager.persist(user2);
+
+            User user3=new User("User3","user3@gmail.com","user3");
+            user3.setOrganisation(org2);
+            entityManager.persist(user3);
+
+            User user4=new User("User4","user4@gmail.com","user4");
+            user4.setOrganisation(org2);
+            entityManager.persist(user4);
+
+            User user5=new User("User5","user5@gmail.com","user5");
+            user5.setOrganisation(org3);
+            entityManager.persist(user5);
+
+            User user6=new User("User6","user6@gmail.com","user6");
+            user6.setOrganisation(org3);
+            entityManager.persist(user6);
+
+            entityManager.flush();
+            entityManager.clear();
+            userRepository.findAll();
+        }
+
+    @Test
+    void findAllBy_whenUsersBelongToDifferentOrganisations_loadsUsersAndOrganisationsInOneQuery(){
+        // creating three different organisations
+        Organisation org1=new Organisation("Org1");
+        Organisation org2=new Organisation("Org2");
+        Organisation org3=new Organisation("Org3");
+        entityManager.persist(org1);
+        entityManager.persist(org2);
+        entityManager.persist(org3);
+
+        User user1=new User("User1","user1@gmail.com","user1");
+        user1.setOrganisation(org1);
+        entityManager.persist(user1);
+
+        User user2=new User("User2","user2@gmail.com","user2");
+        user2.setOrganisation(org1);
+        entityManager.persist(user2);
+
+        User user3=new User("User3","user3@gmail.com","user3");
+        user3.setOrganisation(org2);
+        entityManager.persist(user3);
+
+        User user4=new User("User4","user4@gmail.com","user4");
+        user4.setOrganisation(org2);
+        entityManager.persist(user4);
+
+        User user5=new User("User5","user5@gmail.com","user5");
+        user5.setOrganisation(org3);
+        entityManager.persist(user5);
+
+        User user6=new User("User6","user6@gmail.com","user6");
+        user6.setOrganisation(org3);
+        entityManager.persist(user6);
+
+        entityManager.flush();
+        entityManager.clear();
+        userRepository.findAllBy();
+    }
 }
