@@ -6,7 +6,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 @DataJpaTest
 @AutoConfigureTestDatabase(replace= AutoConfigureTestDatabase.Replace.NONE)
@@ -107,5 +110,34 @@ public class UserRepositoryTest {
         entityManager.flush();
         entityManager.clear();
         userRepository.findAllBy();
+    }
+
+    @Test
+    void findByEmail_whenEmailExists_returnsUser(){
+
+            User user1=new User("User1","user1@gmail.com","user1");
+
+            entityManager.persist(user1);
+            entityManager.flush();
+            entityManager.clear();
+
+            User userFound=userRepository.findByEmail("user1@gmail.com")
+                    .orElseThrow(()->
+                            new IllegalStateException("User with email " + user1.getEmail()
+                                    + " not found after save and reload"));
+            assertEquals("User1",userFound.getName());
+            assertEquals("user1@gmail.com",userFound.getEmail());
+    }
+
+    @Test
+    void findByEmail_whenEmailDoesNotExist_returnsEmptyOptional(){
+        User user1=new User("User1","user1@gmail.com","user1");
+
+        entityManager.persist(user1);
+        entityManager.flush();
+        entityManager.clear();
+
+        Optional<User> userNotFound=userRepository.findByEmail("dummy@gmail.com");
+        assertTrue(userNotFound.isEmpty());
     }
 }
