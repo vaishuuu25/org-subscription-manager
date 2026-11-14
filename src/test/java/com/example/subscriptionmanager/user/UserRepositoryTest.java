@@ -140,4 +140,20 @@ public class UserRepositoryTest {
         Optional<User> userNotFound=userRepository.findByEmail("dummy@gmail.com");
         assertTrue(userNotFound.isEmpty());
     }
+
+    @Test
+    void saveUser_whenNewUser_roleIsMemberAfterReload(){
+        User user1=new User("User1","user1@gmail.com","user1");
+
+        entityManager.persist(user1);
+        entityManager.flush();
+        entityManager.clear();
+
+        User userResp=userRepository.findById(user1.getId())
+                        .orElseThrow(()->
+                                new IllegalStateException("User with id " + user1.getId()
+                                        + " not found after save and reload"));
+
+        assertEquals(Role.MEMBER,userResp.getRole());
+    }
 }

@@ -26,6 +26,11 @@ public class User {
     @JoinColumn(name="organisation_id")
     private Organisation organisation;
 
+    @Column(nullable = false)
+    @Enumerated(value = EnumType.STRING)
+    private Role role;
+
+
     @Column(nullable = false,updatable = false)
     private LocalDateTime createdAt;
 
@@ -33,6 +38,7 @@ public class User {
         this.name=name;
         this.email=email;
         this.passwordHash=passwordHash;
+        this.role=Role.MEMBER;
     }
     protected User(){}   // JPA needs a no-argument constructor
 
@@ -59,6 +65,10 @@ public class User {
 
     public String getPasswordHash() {
         return passwordHash;
+    }
+
+    public Role getRole() {
+        return role;
     }
 
     public Organisation getOrganisation() {
