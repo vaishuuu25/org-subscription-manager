@@ -23,8 +23,12 @@ public class UserRepositoryTest {
 
         @Test
         void saveUser_thenFindById_returnsSameUser(){
+            Organisation org1=new Organisation("Org1");
+            entityManager.persist(org1);
             User user=new User("Anny","annyhathaway@example.com","12345");
+            user.setOrganisation(org1);
             userRepository.save(user);
+
             entityManager.flush();
             entityManager.clear();
             User userResponse=userRepository.findById(user.getId()).orElseThrow(()->
@@ -115,7 +119,10 @@ public class UserRepositoryTest {
     @Test
     void findByEmail_whenEmailExists_returnsUser(){
 
+            Organisation org1=new Organisation("Org1");
+            entityManager.persist(org1);
             User user1=new User("User1","user1@gmail.com","user1");
+            user1.setOrganisation(org1);
 
             entityManager.persist(user1);
             entityManager.flush();
@@ -131,7 +138,10 @@ public class UserRepositoryTest {
 
     @Test
     void findByEmail_whenEmailDoesNotExist_returnsEmptyOptional(){
+        Organisation org1=new Organisation("Org1");
+        entityManager.persist(org1);
         User user1=new User("User1","user1@gmail.com","user1");
+        user1.setOrganisation(org1);
 
         entityManager.persist(user1);
         entityManager.flush();
@@ -143,7 +153,10 @@ public class UserRepositoryTest {
 
     @Test
     void saveUser_whenNewUser_roleIsMemberAfterReload(){
+        Organisation org1=new Organisation("Org1");
+        entityManager.persist(org1);
         User user1=new User("User1","user1@gmail.com","user1");
+        user1.setOrganisation(org1);
 
         entityManager.persist(user1);
         entityManager.flush();

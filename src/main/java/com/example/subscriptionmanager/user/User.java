@@ -22,8 +22,8 @@ public class User {
     @Column(nullable = false)
     private String passwordHash;
 
-    @ManyToOne()
-    @JoinColumn(name="organisation_id")
+    @ManyToOne(optional = false)
+    @JoinColumn(name="organisation_id",nullable = false)
     private Organisation organisation;
 
     @Column(nullable = false)
