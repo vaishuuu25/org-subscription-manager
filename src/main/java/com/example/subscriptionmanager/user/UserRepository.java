@@ -1,5 +1,6 @@
 package com.example.subscriptionmanager.user;
 
+import com.example.subscriptionmanager.organisation.Organisation;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -11,4 +12,6 @@ public interface UserRepository extends JpaRepository<User,Long> {
 
         @EntityGraph(attributePaths = {"organisation"})
         List<User> findAllBy();
+
+        List<User> findAllByOrganisation_Id(Long id);
 }

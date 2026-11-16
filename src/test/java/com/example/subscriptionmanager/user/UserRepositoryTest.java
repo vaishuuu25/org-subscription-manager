@@ -7,6 +7,7 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -168,5 +169,68 @@ public class UserRepositoryTest {
                                         + " not found after save and reload"));
 
         assertEquals(Role.MEMBER,userResp.getRole());
+    }
+
+    @Test
+    void findAllByOrganisation_Id_whenTwoOrganisations_returnsOnlyMatchingUsers(){
+        Organisation org1=new Organisation("Org1");
+        Organisation org2=new Organisation("Org2");
+        entityManager.persist(org1);
+        entityManager.persist(org2);
+
+        User user1=new User("User1","user1@gmail.com","user1");
+        user1.setOrganisation(org1);
+        entityManager.persist(user1);
+
+        User user2=new User("User2","user2@gmail.com","user2");
+        user2.setOrganisation(org1);
+        entityManager.persist(user2);
+
+        User user3=new User("User3","user3@gmail.com","user3");
+        user3.setOrganisation(org2);
+        entityManager.persist(user3);
+
+        User user4=new User("User4","user4@gmail.com","user4");
+        user4.setOrganisation(org2);
+        entityManager.persist(user4);
+
+        User user5=new User("User5","user5@gmail.com","user5");
+        user5.setOrganisation(org2);
+        entityManager.persist(user5);
+
+        entityManager.flush();
+        entityManager.clear();
+
+        List<User> usersOfOrg1=userRepository.findAllByOrganisation_Id(org1.getId());
+        assertEquals(2,usersOfOrg1.size());
+
+        for(User user:usersOfOrg1){
+            assertEquals("Org1",user.getOrganisation().getName());
+        }
+
+        List<User> usersOfOrg2=userRepository.findAllByOrganisation_Id(org2.getId());
+        assertEquals(3,usersOfOrg2.size());
+
+        for(User user:usersOfOrg2){
+            assertEquals("Org2",user.getOrganisation().getName());
+        }
+    }
+
+    @Test
+    void findAllByOrganisation_Id_whenOrganisationHasNoUsers_returnsEmptyList(){
+        Organisation org1=new Organisation("Org1");
+        entityManager.persist(org1);
+
+        Organisation org2=new Organisation("Org2");
+        entityManager.persist(org2);
+        User user1=new User("User1","user1@gmail.com","user1");
+        user1.setOrganisation(org2);
+        entityManager.persist(user1);
+
+        entityManager.flush();
+        entityManager.clear();
+
+        List<User> usersOfOrg1=userRepository.findAllByOrganisation_Id(org1.getId());
+        assertTrue(usersOfOrg1.isEmpty());
     }
 }
