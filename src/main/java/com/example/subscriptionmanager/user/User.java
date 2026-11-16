@@ -4,6 +4,7 @@ import com.example.subscriptionmanager.organisation.Organisation;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 @Entity
 @Table(name="users")
@@ -34,12 +35,15 @@ public class User {
     @Column(nullable = false,updatable = false)
     private LocalDateTime createdAt;
 
-    public User(String name,String email,String passwordHash){
+    public User(String name,String email,String passwordHash,Organisation organisation){
+        Objects.requireNonNull(organisation,"Organisation must not be null");
         this.name=name;
         this.email=email;
         this.passwordHash=passwordHash;
         this.role=Role.MEMBER;
+        this.organisation=organisation;
     }
+
     protected User(){}   // JPA needs a no-argument constructor
 
 
@@ -75,14 +79,9 @@ public class User {
         return organisation;
     }
 
-    public void setOrganisation(Organisation organisation) {
-        this.organisation = organisation;
-    }
-
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
-
 
     @PrePersist
     public void prePersist() {
