@@ -7,6 +7,7 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 
+import java.util.Currency;
 import java.util.List;
 import java.util.Optional;
 
@@ -24,7 +25,7 @@ public class UserRepositoryTest {
 
         @Test
         void saveUser_thenFindById_returnsSameUser(){
-            Organisation org1=new Organisation("Org1");
+            Organisation org1=new Organisation("Org1", Currency.getInstance("INR"));
             entityManager.persist(org1);
             User user=new User("Anny","annyhathaway@example.com","12345",org1);
             userRepository.save(user);
@@ -41,9 +42,9 @@ public class UserRepositoryTest {
         @Test
         void findAll_whenUsersBelongToDifferentOrganisations_reproducesNPlusOne(){
             // creating three different organisations
-            Organisation org1=new Organisation("Org1");
-            Organisation org2=new Organisation("Org2");
-            Organisation org3=new Organisation("Org3");
+            Organisation org1=new Organisation("Org1",Currency.getInstance("INR"));
+            Organisation org2=new Organisation("Org2",Currency.getInstance("INR"));
+            Organisation org3=new Organisation("Org3",Currency.getInstance("INR"));
             entityManager.persist(org1);
             entityManager.persist(org2);
             entityManager.persist(org3);
@@ -74,9 +75,9 @@ public class UserRepositoryTest {
     @Test
     void findAllBy_whenUsersBelongToDifferentOrganisations_loadsUsersAndOrganisationsInOneQuery(){
         // creating three different organisations
-        Organisation org1=new Organisation("Org1");
-        Organisation org2=new Organisation("Org2");
-        Organisation org3=new Organisation("Org3");
+        Organisation org1=new Organisation("Org1",Currency.getInstance("INR"));
+        Organisation org2=new Organisation("Org2",Currency.getInstance("INR"));
+        Organisation org3=new Organisation("Org3",Currency.getInstance("INR"));
         entityManager.persist(org1);
         entityManager.persist(org2);
         entityManager.persist(org3);
@@ -107,7 +108,7 @@ public class UserRepositoryTest {
     @Test
     void findByEmail_whenEmailExists_returnsUser(){
 
-            Organisation org1=new Organisation("Org1");
+            Organisation org1=new Organisation("Org1",Currency.getInstance("INR"));
             entityManager.persist(org1);
             User user1=new User("User1","user1@gmail.com","user1",org1);
 
@@ -125,7 +126,7 @@ public class UserRepositoryTest {
 
     @Test
     void findByEmail_whenEmailDoesNotExist_returnsEmptyOptional(){
-        Organisation org1=new Organisation("Org1");
+        Organisation org1=new Organisation("Org1",Currency.getInstance("INR"));
         entityManager.persist(org1);
         User user1=new User("User1","user1@gmail.com","user1",org1);
 
@@ -139,7 +140,7 @@ public class UserRepositoryTest {
 
     @Test
     void saveUser_whenNewUser_roleIsMemberAfterReload(){
-        Organisation org1=new Organisation("Org1");
+        Organisation org1=new Organisation("Org1",Currency.getInstance("INR"));
         entityManager.persist(org1);
         User user1=new User("User1","user1@gmail.com","user1",org1);
 
@@ -157,8 +158,8 @@ public class UserRepositoryTest {
 
     @Test
     void findAllByOrganisation_Id_whenTwoOrganisations_returnsOnlyMatchingUsers(){
-        Organisation org1=new Organisation("Org1");
-        Organisation org2=new Organisation("Org2");
+        Organisation org1=new Organisation("Org1",Currency.getInstance("INR"));
+        Organisation org2=new Organisation("Org2",Currency.getInstance("INR"));
         entityManager.persist(org1);
         entityManager.persist(org2);
 
@@ -197,10 +198,10 @@ public class UserRepositoryTest {
 
     @Test
     void findAllByOrganisation_Id_whenOrganisationHasNoUsers_returnsEmptyList(){
-        Organisation org1=new Organisation("Org1");
+        Organisation org1=new Organisation("Org1",Currency.getInstance("INR"));
         entityManager.persist(org1);
 
-        Organisation org2=new Organisation("Org2");
+        Organisation org2=new Organisation("Org2",Currency.getInstance("INR"));
         entityManager.persist(org2);
         User user1=new User("User1","user1@gmail.com","user1",org2);
         entityManager.persist(user1);
