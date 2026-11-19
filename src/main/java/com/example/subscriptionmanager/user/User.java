@@ -88,4 +88,10 @@ public class User {
         this.createdAt = LocalDateTime.now();
     }
 
+    public void makeAdmin(){
+        if(this.role==Role.ADMIN){
+            throw new IllegalStateException("User "+this.name+" is already an admin");
+        }
+        this.role=Role.ADMIN;
+    }
 }
