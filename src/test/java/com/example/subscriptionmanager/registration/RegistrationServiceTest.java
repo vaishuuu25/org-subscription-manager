@@ -1,5 +1,7 @@
 package com.example.subscriptionmanager.registration;
 
+import com.example.subscriptionmanager.exception.EmailAlreadyExistsException;
+import com.example.subscriptionmanager.organisation.Organisation;
 import com.example.subscriptionmanager.user.Role;
 import com.example.subscriptionmanager.user.User;
 import com.example.subscriptionmanager.user.dto.RegisterRequest;
@@ -49,5 +51,27 @@ public class RegistrationServiceTest {
         assertNotEquals("dummy123",userResp.getPasswordHash());
         assertEquals(Currency.getInstance("INR"),userResp.getOrganisation().getCurrency());
 
+    }
+
+    @Test
+    public void registerOrganisation_whenEmailAlreadyExists_throwsEmailAlreadyExistsException() {
+        // arrange: an existing user with the "taken" email
+        Organisation organisation = new Organisation("Existing Org", Currency.getInstance("INR"));
+        entityManager.persist(organisation);
+        User existingUser = new User("Existing User", "dummy@gmail.com", "some-hash", organisation);
+        entityManager.persist(existingUser);
+
+        // the request uses the same email
+        RegisterRequest request = new RegisterRequest();
+        request.setUserName("New User");
+        request.setEmail("dummy@gmail.com");
+        request.setPassword("password123");
+        request.setOrganisationName("New Org");
+        request.setCurrency(Currency.getInstance("INR"));
+
+        // act and assert
+        EmailAlreadyExistsException exception = assertThrows(EmailAlreadyExistsException.class,
+                () -> registrationService.registerOrganisation(request));
+        assertTrue(exception.getMessage().contains("dummy@gmail.com"));
     }
 }
