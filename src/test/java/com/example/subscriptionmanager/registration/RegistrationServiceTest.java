@@ -2,6 +2,7 @@ package com.example.subscriptionmanager.registration;
 
 import com.example.subscriptionmanager.exception.EmailAlreadyExistsException;
 import com.example.subscriptionmanager.organisation.Organisation;
+import com.example.subscriptionmanager.security.SecurityConfig;
 import com.example.subscriptionmanager.user.Role;
 import com.example.subscriptionmanager.user.User;
 import com.example.subscriptionmanager.user.dto.RegisterRequest;
@@ -12,6 +13,7 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 
 import java.util.Currency;
@@ -20,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import(RegistrationService.class)
+@Import({RegistrationService.class, SecurityConfig.class})
 public class RegistrationServiceTest {
 
     @Autowired
@@ -28,6 +30,9 @@ public class RegistrationServiceTest {
 
     @Autowired
     private TestEntityManager entityManager;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @Test
     void registerOrganisation_whenRequestIsValid_savesOrganisationAndAdminUser(){
@@ -73,5 +78,29 @@ public class RegistrationServiceTest {
         EmailAlreadyExistsException exception = assertThrows(EmailAlreadyExistsException.class,
                 () -> registrationService.registerOrganisation(request));
         assertTrue(exception.getMessage().contains("dummy@gmail.com"));
+    }
+
+    @Test
+    void registerOrganisation_whenRequestIsValid_storesBcryptHashOfThePassword(){
+        RegisterRequest registerRequest=new RegisterRequest();
+        registerRequest.setUserName("dummy");
+        registerRequest.setEmail("dummy@gmail.com");
+        registerRequest.setPassword("dummy123");
+        registerRequest.setOrganisationName("Org");
+        registerRequest.setCurrency(Currency.getInstance("INR"));
+
+        RegisterResponse registerResponse=registrationService.registerOrganisation(registerRequest);
+        entityManager.flush();
+        entityManager.clear();
+
+        User userResp=entityManager.find(User.class,registerResponse.getUserId());
+        assertTrue(userResp.getPasswordHash().startsWith("$2a$10$"));
+
+        assertEquals(60,userResp.getPasswordHash().length());
+
+        assertTrue(passwordEncoder.matches("dummy123", userResp.getPasswordHash()));
+        assertFalse(passwordEncoder.matches("dummy", userResp.getPasswordHash()));
+
+
     }
 }

@@ -8,6 +8,7 @@ import com.example.subscriptionmanager.user.dto.RegisterRequest;
 import com.example.subscriptionmanager.user.dto.RegisterResponse;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,10 +23,11 @@ public class RegistrationService {
 
     private final UserRepository userRepository;
 
-    private static final String TEMPORARY_PASSWORD_HASH = "TODO-NOT-A-REAL-HASH";
+    private final PasswordEncoder passwordEncoder;
 
-    public  RegistrationService(UserRepository userRepository){
+    public  RegistrationService(UserRepository userRepository,PasswordEncoder passwordEncoder){
         this.userRepository=userRepository;
+        this.passwordEncoder=passwordEncoder;
     }
 
     @Transactional
@@ -40,7 +42,7 @@ public class RegistrationService {
         entityManager.persist(organisation);
 
         User user=new User(registerRequest.getUserName(),registerRequest.getEmail(),
-                TEMPORARY_PASSWORD_HASH,organisation);
+                passwordEncoder.encode(registerRequest.getPassword()),organisation);
         user.makeAdmin();
         entityManager.persist(user);
 
