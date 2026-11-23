@@ -7,7 +7,6 @@ import com.example.subscriptionmanager.user.UserRepository;
 import com.example.subscriptionmanager.user.dto.RegisterRequest;
 import com.example.subscriptionmanager.user.dto.RegisterResponse;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,16 +17,16 @@ import java.util.Optional;
 @Service
 public class RegistrationService {
 
-    @PersistenceContext
-    private EntityManager entityManager;
+    private final EntityManager entityManager;
 
     private final UserRepository userRepository;
 
     private final PasswordEncoder passwordEncoder;
 
-    public  RegistrationService(UserRepository userRepository,PasswordEncoder passwordEncoder){
+    public  RegistrationService(UserRepository userRepository,PasswordEncoder passwordEncoder,EntityManager entityManager){
         this.userRepository=userRepository;
         this.passwordEncoder=passwordEncoder;
+        this.entityManager=entityManager;
     }
 
     @Transactional

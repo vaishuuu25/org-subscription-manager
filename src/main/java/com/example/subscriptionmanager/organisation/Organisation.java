@@ -24,9 +24,8 @@ public class Organisation {
     private LocalDateTime createdAt;
 
     public Organisation(String name,Currency currency) {
-        Objects.requireNonNull(currency,"Currency cannot be null");
+        this.currency=Objects.requireNonNull(currency,"Currency cannot be null");
         this.name = name;
-        this.currency=currency;
     }
 
     protected Organisation(){}

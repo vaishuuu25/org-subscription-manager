@@ -36,12 +36,12 @@ public class User {
     private LocalDateTime createdAt;
 
     public User(String name,String email,String passwordHash,Organisation organisation){
-        Objects.requireNonNull(organisation,"Organisation must not be null");
+        this.organisation= Objects.requireNonNull(organisation,"Organisation must not be null");
         this.name=name;
         this.email=email;
         this.passwordHash=passwordHash;
         this.role=Role.MEMBER;
-        this.organisation=organisation;
+
     }
 
     protected User(){}   // JPA needs a no-argument constructor

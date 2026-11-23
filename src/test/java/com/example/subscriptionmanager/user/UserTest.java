@@ -32,6 +32,6 @@ public class UserTest {
         User user=new User("dummy","dummy@gmail.com","dummy1234",org1);
         user.makeAdmin();
         assertThrows(IllegalStateException.class,
-                user::makeAdmin);
+                ()->user.makeAdmin());
     }
 }
