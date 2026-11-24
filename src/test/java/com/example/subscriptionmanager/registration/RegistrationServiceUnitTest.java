@@ -19,7 +19,8 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
 
 
 @ExtendWith(MockitoExtension.class)
@@ -66,6 +67,7 @@ public class RegistrationServiceUnitTest {
 
         when(userRepository.findByEmail("dummy@gmail.com")).thenReturn(Optional.of(user));
 
+        //Act
         RegisterRequest registerRequest=new RegisterRequest();
         registerRequest.setUserName("dummy");
         registerRequest.setEmail("dummy@gmail.com");
@@ -73,7 +75,29 @@ public class RegistrationServiceUnitTest {
         registerRequest.setOrganisationName("Org");
         registerRequest.setCurrency(Currency.getInstance("INR"));
 
+        //Assert
         assertThrows(EmailAlreadyExistsException.class,
                 ()->registrationService.registerOrganisation(registerRequest));
+    }
+
+    @Test
+    void registerOrganisation_whenSavingTheUserFails_throwsTheException(){
+        // Arrange
+        doNothing().when(entityManager).persist( any( Organisation.class));
+        doThrow(new RuntimeException("Failed to save user")).when(entityManager).persist( any( User.class));
+
+        RegisterRequest registerRequest=new RegisterRequest();
+        registerRequest.setUserName("dummy");
+        registerRequest.setEmail("dummy@gmail.com");
+        registerRequest.setPassword("dummy123");
+        registerRequest.setOrganisationName("Org");
+        registerRequest.setCurrency(Currency.getInstance("INR"));
+
+        RuntimeException thrown=assertThrows(RuntimeException.class,
+                ()->registrationService.registerOrganisation(registerRequest));
+
+        assertEquals("Failed to save user",thrown.getMessage());
+
+        verify(entityManager).persist(any(Organisation.class));
     }
 }
