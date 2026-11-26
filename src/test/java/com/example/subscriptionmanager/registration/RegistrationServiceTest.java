@@ -2,6 +2,7 @@ package com.example.subscriptionmanager.registration;
 
 import com.example.subscriptionmanager.exception.EmailAlreadyExistsException;
 import com.example.subscriptionmanager.organisation.Organisation;
+import com.example.subscriptionmanager.security.PasswordConfig;
 import com.example.subscriptionmanager.security.SecurityConfig;
 import com.example.subscriptionmanager.user.Role;
 import com.example.subscriptionmanager.user.User;
@@ -22,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({RegistrationService.class, SecurityConfig.class})
+@Import({RegistrationService.class, PasswordConfig.class})
 public class RegistrationServiceTest {
 
     @Autowired
