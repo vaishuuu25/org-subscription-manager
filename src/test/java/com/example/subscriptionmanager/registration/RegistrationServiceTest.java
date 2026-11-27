@@ -3,7 +3,6 @@ package com.example.subscriptionmanager.registration;
 import com.example.subscriptionmanager.exception.EmailAlreadyExistsException;
 import com.example.subscriptionmanager.organisation.Organisation;
 import com.example.subscriptionmanager.security.PasswordConfig;
-import com.example.subscriptionmanager.security.SecurityConfig;
 import com.example.subscriptionmanager.user.Role;
 import com.example.subscriptionmanager.user.User;
 import com.example.subscriptionmanager.user.dto.RegisterRequest;
