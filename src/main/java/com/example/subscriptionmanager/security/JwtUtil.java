@@ -7,17 +7,23 @@ import io.jsonwebtoken.security.Keys;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
+import java.util.Date;
 
 public class JwtUtil {
 
     private final String secret;
+    private final int lifetimeMinutes;
 
-    public JwtUtil(String secret){
+    public JwtUtil(String secret,int lifetimeMinutes){
         this.secret= secret;
+        this.lifetimeMinutes=lifetimeMinutes;
     }
     public String generateToken(Long userId){
         SecretKey key=Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
-        return Jwts.builder().subject(String.valueOf(userId)).signWith(key).compact();
+        return Jwts.builder().subject(String.valueOf(userId))
+                .expiration(
+                        new Date(System.currentTimeMillis() + ( lifetimeMinutes * 60 * 1000 )))
+                                .signWith(key).compact();
     }
 
     public Long extractUserId(String token){
