@@ -4,17 +4,21 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jws;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
+@Component
 public class JwtUtil {
 
     private final String secret;
     private final int lifetimeMinutes;
 
-    public JwtUtil(String secret,int lifetimeMinutes){
+
+    public JwtUtil(@Value("${jwt.secret}") String secret,@Value("${jwt.lifetime-minutes}") int lifetimeMinutes){
         this.secret= secret;
         this.lifetimeMinutes=lifetimeMinutes;
     }
