@@ -14,14 +14,23 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final RegistrationService registrationService;
+    private final LoginService loginService;
 
-    public AuthController(RegistrationService registrationService){
+    public AuthController(RegistrationService registrationService,LoginService loginService){
         this.registrationService=registrationService;
+        this.loginService=loginService;
     }
 
     @PostMapping("/register")
     public ResponseEntity<RegisterResponse> register(@RequestBody @Valid RegisterRequest registerRequest){
         RegisterResponse registerResponse=registrationService.registerOrganisation(registerRequest);
         return ResponseEntity.status(HttpStatus.CREATED).body(registerResponse);
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponse> login(@RequestBody @Valid LoginRequest loginRequest){
+        String token=loginService.loginUser(loginRequest);
+        LoginResponse loginResponse=new LoginResponse(token);
+        return ResponseEntity.status(HttpStatus.OK).body(loginResponse);
     }
 }
