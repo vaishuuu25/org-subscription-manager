@@ -1,6 +1,7 @@
 package com.example.subscriptionmanager.auth;
 
 import com.example.subscriptionmanager.exception.EmailAlreadyExistsException;
+import com.example.subscriptionmanager.exception.InvalidEmailOrPasswordException;
 import com.example.subscriptionmanager.registration.RegistrationService;
 import com.example.subscriptionmanager.user.Role;
 import com.example.subscriptionmanager.user.dto.RegisterRequest;
@@ -29,6 +30,9 @@ public class AuthControllerTest {
 
     @MockitoBean
     RegistrationService registrationService;
+
+    @MockitoBean
+    LoginService loginService;
 
     @Test
     void register_whenValidRequest_returns201AndResponseBody() throws Exception {
@@ -110,6 +114,77 @@ public class AuthControllerTest {
                 // assert
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Validation Failed"));
-                verify(registrationService,never()).registerOrganisation(any(RegisterRequest.class));
+
+        verify(registrationService,never()).registerOrganisation(any(RegisterRequest.class));
+    }
+
+    @Test
+    void login_whenCredentialsAreCorrect_returns200AndToken() throws Exception {
+
+        String json= """
+                {
+                    "email":"dummy@gmail.com",
+                    "password":"password123"
+                }
+                """;
+        // arrange
+
+        when(loginService.loginUser(any(LoginRequest.class))).thenReturn("fake-token");
+
+        // act
+        mockMvc.perform(
+                post("/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json)
+        )
+                // assert
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").value("fake-token"));
+
+    }
+
+    @Test
+    void login_whenCredentialsAreInvalid_returns401WithSingleMessage() throws Exception {
+        String json= """
+                {
+                    "email":"dummy@gmail.com",
+                    "password":"password123"
+                }
+                """;
+        // arrange
+
+        when(loginService.loginUser(any(LoginRequest.class)))
+                .thenThrow(new InvalidEmailOrPasswordException());
+
+        // act
+        mockMvc.perform(
+                        post("/login")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(json)
+                )
+                // assert
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("Invalid email or password"));
+    }
+
+    @Test
+    void login_whenEmailIsBlank_returns400() throws Exception {
+        String json= """
+                {
+                    "email":"",
+                    "password":"password123"
+                }
+                """;
+
+        mockMvc.perform(
+                        post("/login")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(json)
+                )
+                // assert
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Validation Failed"));
+
+        verify(loginService,never()).loginUser(any(LoginRequest.class));
     }
 }
