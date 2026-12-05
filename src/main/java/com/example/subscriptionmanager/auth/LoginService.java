@@ -24,14 +24,16 @@ public class LoginService {
 
 
     public String loginUser(LoginRequest loginRequest){
-        Optional<User> user=userRepository.findByEmail(loginRequest.getEmail());
-        if(!user.isPresent()){
+        Optional<User> optionalUser=userRepository.findByEmail(loginRequest.getEmail());
+        if(!optionalUser.isPresent()){
             throw new InvalidEmailOrPasswordException();
         }
+        User user=optionalUser.get();
         String inputPassword=loginRequest.getPassword();
-        String actualPassword=user.get().getPasswordHash();
+        String actualPassword=user.getPasswordHash();
         if(passwordEncoder.matches(inputPassword,actualPassword)){
-            return jwtUtil.generateToken(user.get().getId());
+            return jwtUtil.generateToken(user.getId()
+                    ,user.getOrganisation().getId(),user.getRole());
         }
         throw new InvalidEmailOrPasswordException();
     }

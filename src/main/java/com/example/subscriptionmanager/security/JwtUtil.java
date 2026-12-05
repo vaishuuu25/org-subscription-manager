@@ -1,5 +1,6 @@
 package com.example.subscriptionmanager.security;
 
+import com.example.subscriptionmanager.user.Role;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jws;
 import io.jsonwebtoken.Jwts;
@@ -22,9 +23,11 @@ public class JwtUtil {
         this.secret= secret;
         this.lifetimeMinutes=lifetimeMinutes;
     }
-    public String generateToken(Long userId){
+    public String generateToken(Long userId,Long organisationId,Role role){
         SecretKey key=Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
         return Jwts.builder().subject(String.valueOf(userId))
+                .claim("organisationId",organisationId)
+                .claim("role", role.name())
                 .expiration(
                         new Date(System.currentTimeMillis() + ( lifetimeMinutes * 60 * 1000 )))
                                 .signWith(key).compact();
@@ -36,5 +39,19 @@ public class JwtUtil {
         String subject=parsed.getPayload().getSubject();
         return Long.parseLong(subject);
 
+    }
+
+    public Long extractOrganisationId(String token){
+        SecretKey key=Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        Jws<Claims> parsed = Jwts.parser().verifyWith(key).build().parseSignedClaims(token);
+        Long organisationId=parsed.getPayload().get("organisationId",Long.class);
+        return organisationId;
+    }
+
+    public Role extractRole(String token){
+        SecretKey key=Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        Jws<Claims> parsed = Jwts.parser().verifyWith(key).build().parseSignedClaims(token);
+        String roleText=parsed.getPayload().get("role", String.class);
+        return Role.valueOf(roleText);
     }
 }
