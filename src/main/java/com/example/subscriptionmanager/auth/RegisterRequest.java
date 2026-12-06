@@ -1,4 +1,4 @@
-package com.example.subscriptionmanager.user.dto;
+package com.example.subscriptionmanager.auth;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

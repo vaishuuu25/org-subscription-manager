@@ -1,8 +1,6 @@
 package com.example.subscriptionmanager.auth;
 
 import com.example.subscriptionmanager.registration.RegistrationService;
-import com.example.subscriptionmanager.user.dto.RegisterRequest;
-import com.example.subscriptionmanager.user.dto.RegisterResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

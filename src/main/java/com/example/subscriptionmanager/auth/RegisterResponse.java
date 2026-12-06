@@ -1,4 +1,4 @@
-package com.example.subscriptionmanager.user.dto;
+package com.example.subscriptionmanager.auth;
 
 import com.example.subscriptionmanager.user.Role;
 
