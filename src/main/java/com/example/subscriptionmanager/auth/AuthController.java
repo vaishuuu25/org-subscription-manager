@@ -1,9 +1,12 @@
 package com.example.subscriptionmanager.auth;
 
 import com.example.subscriptionmanager.registration.RegistrationService;
+import com.example.subscriptionmanager.security.AuthenticatedUser;
+import com.example.subscriptionmanager.security.CurrentUser;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -30,5 +33,12 @@ public class AuthController {
         String token=loginService.loginUser(loginRequest);
         LoginResponse loginResponse=new LoginResponse(token);
         return ResponseEntity.status(HttpStatus.OK).body(loginResponse);
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<CurrentUserResponse> getCurrentUser(){
+        AuthenticatedUser principal= CurrentUser.get();
+        CurrentUserResponse currentUserResponse=new CurrentUserResponse(principal.getUserId(), principal.getOrganisationId(),principal.getRole() );
+        return ResponseEntity.status(HttpStatus.OK).body(currentUserResponse);
     }
 }
