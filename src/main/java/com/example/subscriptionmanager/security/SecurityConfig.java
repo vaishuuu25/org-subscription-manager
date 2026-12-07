@@ -7,12 +7,14 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain securityFilterChainBuild(HttpSecurity httpSecurity){
+    SecurityFilterChain securityFilterChainBuild(HttpSecurity httpSecurity,
+                                                 JwtAuthenticationFilter jwtAuthenticationFilter){
         httpSecurity.authorizeHttpRequests(auth->{
             auth.requestMatchers("/login","/register").permitAll();
             auth.anyRequest().authenticated();
@@ -26,6 +28,7 @@ public class SecurityConfig {
         httpSecurity.exceptionHandling(exceptions->{
                     exceptions.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED));
         });
+        httpSecurity.addFilterBefore(jwtAuthenticationFilter,UsernamePasswordAuthenticationFilter.class);
         return httpSecurity.build();
     }
 }

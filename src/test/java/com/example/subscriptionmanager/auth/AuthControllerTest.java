@@ -3,6 +3,7 @@ package com.example.subscriptionmanager.auth;
 import com.example.subscriptionmanager.exception.EmailAlreadyExistsException;
 import com.example.subscriptionmanager.exception.InvalidEmailOrPasswordException;
 import com.example.subscriptionmanager.registration.RegistrationService;
+import com.example.subscriptionmanager.security.JwtUtil;
 import com.example.subscriptionmanager.user.Role;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +31,9 @@ public class AuthControllerTest {
 
     @MockitoBean
     LoginService loginService;
+
+    @MockitoBean
+    JwtUtil jwtUtil;
 
     @Test
     void register_whenValidRequest_returns201AndResponseBody() throws Exception {
