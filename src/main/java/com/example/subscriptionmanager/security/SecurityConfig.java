@@ -29,6 +29,8 @@ public class SecurityConfig {
                     exceptions.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED));
         });
         httpSecurity.addFilterBefore(jwtAuthenticationFilter,UsernamePasswordAuthenticationFilter.class);
+
+        httpSecurity.csrf(csrf->csrf.disable());
         return httpSecurity.build();
     }
 }
