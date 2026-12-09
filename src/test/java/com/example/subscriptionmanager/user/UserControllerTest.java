@@ -1,0 +1,110 @@
+package com.example.subscriptionmanager.user;
+
+import com.example.subscriptionmanager.exception.EmailAlreadyExistsException;
+import com.example.subscriptionmanager.security.JwtUtil;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+public class UserControllerTest {
+    @Autowired
+    MockMvc mockMvc;
+
+    @Autowired
+    JwtUtil jwtUtil;
+
+    @MockitoBean
+    UserService userService;
+
+    @Test
+    void createUser_whenBodyIsInvalid_returns400AndServiceNotCalled() throws Exception {
+        String token= jwtUtil.generateToken(1L,9L,Role.ADMIN);
+
+        String json= """
+               {
+                   "name":"",
+                   "email":"hello",
+                   "temporaryPassword":"abc"
+               }
+                """;
+        // act
+        mockMvc.perform(MockMvcRequestBuilders.post("/users")
+                        .content(json)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization","Bearer "+token))
+                // assert
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(userService);
+    }
+
+    @Test
+    void createUser_whenBodyIsValid_returns201AndUserDetails() throws Exception {
+        // arrange
+        String token = jwtUtil.generateToken(1L, 9L, Role.ADMIN);
+        String json = """
+                {
+                  "name": "Test Member",
+                  "email": "member2@example.com",
+                  "temporaryPassword": "Welcome123"
+                }
+                """;
+        CreateUserResponse userResponse = new CreateUserResponse(10L, "Test Member",
+                "member2@example.com", Role.MEMBER, 9L);
+        when(userService.createUser(any(CreateUserRequest.class), eq(9L))).thenReturn(userResponse);
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/users")
+                        .content(json)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", "Bearer " + token))
+                // assert
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(10))
+                .andExpect(jsonPath("$.email").value("member2@example.com"))
+                .andExpect(jsonPath("$.name").value("Test Member"))
+                .andExpect(jsonPath("$.role").value("MEMBER"))
+                .andExpect(jsonPath("$.organisationId").value(9));
+    }
+
+    @Test
+    void createUser_whenEmailAlreadyExists_returns409() throws Exception {
+        // arrange
+        String token = jwtUtil.generateToken(1L, 9L, Role.ADMIN);
+        String message = "User with email member2@example.com already exists.";
+        String json = """
+                {
+                  "name": "Test Member",
+                  "email": "member2@example.com",
+                  "temporaryPassword": "Welcome123"
+                }
+                """;
+
+        when(userService.createUser(any(CreateUserRequest.class),eq(9L))).thenThrow(new EmailAlreadyExistsException(message));
+        // act
+        mockMvc.perform(
+                        post("/users")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(json)
+                                .header("Authorization", "Bearer " + token)
+                )
+                // assert
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value(message));
+    }
+}
