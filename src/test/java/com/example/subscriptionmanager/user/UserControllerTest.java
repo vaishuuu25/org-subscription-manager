@@ -42,7 +42,8 @@ public class UserControllerTest {
                    "email":"hello",
                    "temporaryPassword":"abc"
                }
-                """;
+               """;
+
         // act
         mockMvc.perform(MockMvcRequestBuilders.post("/users")
                         .content(json)
@@ -106,5 +107,27 @@ public class UserControllerTest {
                 // assert
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value(message));
+    }
+
+    @Test
+    void createUser_whenCallerIsMember_returns403AndServiceNotCalled() throws Exception {
+        // arrange
+        String token = jwtUtil.generateToken(1L, 9L, Role.MEMBER);
+        String json = """
+                {
+                  "name": "Test Member",
+                  "email": "member2@example.com",
+                  "temporaryPassword": "Welcome123"
+                }
+                """;
+        mockMvc.perform(
+                MockMvcRequestBuilders.post("/users")
+                        .content(json)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization","Bearer "+ token)
+                )
+                .andExpect(status().isForbidden());
+
+        verifyNoInteractions(userService);
     }
 }
