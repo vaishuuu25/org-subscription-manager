@@ -2,6 +2,7 @@ package com.example.subscriptionmanager.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -16,7 +17,8 @@ public class SecurityConfig {
     SecurityFilterChain securityFilterChainBuild(HttpSecurity httpSecurity,
                                                  JwtAuthenticationFilter jwtAuthenticationFilter){
         httpSecurity.authorizeHttpRequests(auth->{
-            auth.requestMatchers("/login","/register").permitAll();
+            auth.requestMatchers("/login","/register","/error").permitAll();
+            auth.requestMatchers(HttpMethod.POST,"/users").hasAuthority("ROLE_ADMIN");
             auth.anyRequest().authenticated();
         }
         );
