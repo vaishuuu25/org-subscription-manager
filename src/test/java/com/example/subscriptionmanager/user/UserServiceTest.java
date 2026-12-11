@@ -2,6 +2,7 @@ package com.example.subscriptionmanager.user;
 
 
 import com.example.subscriptionmanager.exception.EmailAlreadyExistsException;
+import com.example.subscriptionmanager.exception.LastAdminException;
 import com.example.subscriptionmanager.exception.OrganisationNotFoundException;
 import com.example.subscriptionmanager.exception.UserNotFoundException;
 import com.example.subscriptionmanager.organisation.Organisation;
@@ -136,7 +137,7 @@ public class UserServiceTest {
         roleRequest.setRole(Role.ADMIN);
 
         // stub
-        when(userRepository.findByIdAndOrganisation_Id(5L,9L)).thenReturn(Optional.empty());
+        when(userRepository.findByIdAndOrganisation_IdAndActiveIsTrue(5L,9L)).thenReturn(Optional.empty());
 
         // assert
 
@@ -152,7 +153,7 @@ public class UserServiceTest {
         roleRequest.setRole(Role.ADMIN);
 
         // stub
-        when(userRepository.findByIdAndOrganisation_Id(5L,9L)).thenReturn(Optional.of(user));
+        when(userRepository.findByIdAndOrganisation_IdAndActiveIsTrue(5L,9L)).thenReturn(Optional.of(user));
         when(user.getId()).thenReturn(5L);
         when(user.getName()).thenReturn("Test Member");
         when(user.getEmail()).thenReturn("member2@example.com");
@@ -169,5 +170,51 @@ public class UserServiceTest {
         assertEquals("member2@example.com",userResponse.getEmail());
         assertEquals(Role.ADMIN,userResponse.getRole());
         assertEquals(9L,userResponse.getOrganisationId());
+    }
+
+
+    @Test
+    void removeUser_whenLastActiveAdmin_throwsLastAdminException() {
+        when(userRepository.findByIdAndOrganisation_IdAndActiveIsTrue(5L, 9L)).thenReturn(Optional.of(user));
+        when(user.isActive()).thenReturn(true);
+        when(user.getRole()).thenReturn(Role.ADMIN);
+        when(user.getOrganisation()).thenReturn(organisation);
+        when(organisation.getId()).thenReturn(9L);
+        when(userRepository.countByOrganisation_IdAndRoleAndActiveIsTrue(9L, Role.ADMIN)).thenReturn(1L);
+
+        assertThrows(LastAdminException.class, () -> userService.removeUser(5L, 9L));
+
+        verify(user, never()).deactivate();
+    }
+
+    @Test
+    void changeRole_whenDemotingLastActiveAdmin_throwsLastAdminException() {
+        ChangeRoleRequest roleRequest = new ChangeRoleRequest();
+        roleRequest.setRole(Role.MEMBER);
+
+        when(userRepository.findByIdAndOrganisation_IdAndActiveIsTrue(5L, 9L)).thenReturn(Optional.of(user));
+        when(user.isActive()).thenReturn(true);
+        when(user.getRole()).thenReturn(Role.ADMIN);
+        when(user.getOrganisation()).thenReturn(organisation);
+        when(organisation.getId()).thenReturn(9L);
+        when(userRepository.countByOrganisation_IdAndRoleAndActiveIsTrue(9L, Role.ADMIN)).thenReturn(1L);
+
+        assertThrows(LastAdminException.class, () -> userService.changeRole(5L, 9L, roleRequest));
+
+        verify(user, never()).changeRole(any(Role.class));
+    }
+
+    @Test
+    void removeUser_whenAnotherAdminExists_marksUserInactive() {
+        when(userRepository.findByIdAndOrganisation_IdAndActiveIsTrue(5L, 9L)).thenReturn(Optional.of(user));
+        when(user.isActive()).thenReturn(true);
+        when(user.getRole()).thenReturn(Role.ADMIN);
+        when(user.getOrganisation()).thenReturn(organisation);
+        when(organisation.getId()).thenReturn(9L);
+        when(userRepository.countByOrganisation_IdAndRoleAndActiveIsTrue(9L, Role.ADMIN)).thenReturn(2L);
+
+        userService.removeUser(5L, 9L);
+
+        verify(user).deactivate();
     }
 }

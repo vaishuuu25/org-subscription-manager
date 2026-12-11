@@ -182,4 +182,15 @@ public class UserControllerTest {
                 .andExpect(jsonPath("$.organisationId").value(9));
 
     }
+
+    @Test
+    void removeUser_whenCallerIsMember_returns403AndServiceNotCalled() throws Exception {
+        String token = jwtUtil.generateToken(1L, 9L, Role.MEMBER);
+
+        mockMvc.perform(MockMvcRequestBuilders.delete("/users/5")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isForbidden());
+
+        verifyNoInteractions(userService);
+    }
 }
