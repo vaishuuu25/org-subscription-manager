@@ -60,6 +60,20 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(status).body(errorResponse);
     }
 
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleUserNotFound(UserNotFoundException ex){
+        HttpStatus status=HttpStatus.NOT_FOUND;
+        Map<String,String> details=new HashMap<>();
+
+        ErrorResponse errorResponse=new ErrorResponse(
+                status.value(),
+                status.getReasonPhrase(),
+                ex.getMessage(),
+                details
+        );
+        return ResponseEntity.status(status).body(errorResponse);
+    }
+
     @ExceptionHandler(InvalidEmailOrPasswordException.class)
     public ResponseEntity<ErrorResponse> handleInvalidEmailOrPassword(InvalidEmailOrPasswordException ex){
         HttpStatus status=HttpStatus.UNAUTHORIZED;

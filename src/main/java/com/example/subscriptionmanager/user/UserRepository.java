@@ -14,4 +14,6 @@ public interface UserRepository extends JpaRepository<User,Long> {
         List<User> findAllBy();
 
         List<User> findAllByOrganisation_Id(Long id);
+
+        Optional<User> findByIdAndOrganisation_Id(Long id,Long organisationId);
 }

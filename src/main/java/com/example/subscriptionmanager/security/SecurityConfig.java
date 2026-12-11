@@ -19,6 +19,7 @@ public class SecurityConfig {
         httpSecurity.authorizeHttpRequests(auth->{
             auth.requestMatchers("/login","/register","/error").permitAll();
             auth.requestMatchers(HttpMethod.POST,"/users").hasAuthority("ROLE_ADMIN");
+            auth.requestMatchers(HttpMethod.PATCH,"/users/*").hasAuthority("ROLE_ADMIN");
             auth.anyRequest().authenticated();
         }
         );
@@ -34,5 +35,6 @@ public class SecurityConfig {
 
         httpSecurity.csrf(csrf->csrf.disable());
         return httpSecurity.build();
+
     }
 }

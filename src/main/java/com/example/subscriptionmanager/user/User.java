@@ -94,4 +94,9 @@ public class User {
         }
         this.role=Role.ADMIN;
     }
+
+    public void changeRole(Role role){
+        Objects.requireNonNull(role,"Role must not be null");
+        this.role=role;
+    }
 }

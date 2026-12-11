@@ -2,6 +2,7 @@ package com.example.subscriptionmanager.user;
 
 import com.example.subscriptionmanager.exception.EmailAlreadyExistsException;
 import com.example.subscriptionmanager.exception.OrganisationNotFoundException;
+import com.example.subscriptionmanager.exception.UserNotFoundException;
 import com.example.subscriptionmanager.organisation.Organisation;
 import jakarta.persistence.EntityManager;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -49,4 +50,18 @@ public class UserService {
 
         return userResponse;
         }
+
+    @Transactional
+    public UserResponse changeRole(Long userId,Long organisationId,ChangeRoleRequest roleRequest){
+        Optional<User> userOptional=userRepository.findByIdAndOrganisation_Id(userId,organisationId);
+
+        if(userOptional.isEmpty()){
+            throw new UserNotFoundException();
+        }
+
+        User user=userOptional.get();
+        user.changeRole(roleRequest.getRole());
+
+        return new UserResponse(user.getId(), user.getName(), user.getEmail(),user.getRole(),user.getOrganisation().getId());
+    }
 }
