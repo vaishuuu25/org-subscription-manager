@@ -32,4 +32,12 @@ public class UserController {
 
     }
 
+    @DeleteMapping("/users/{id}")
+    public ResponseEntity<Void> deleteUser(@PathVariable Long id){
+
+        Long organisationId=CurrentUser.get().getOrganisationId();
+        userService.removeUser(id,organisationId);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+
 }

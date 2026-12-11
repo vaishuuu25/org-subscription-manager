@@ -1,6 +1,7 @@
 package com.example.subscriptionmanager.user;
 
 import com.example.subscriptionmanager.exception.EmailAlreadyExistsException;
+import com.example.subscriptionmanager.exception.LastAdminException;
 import com.example.subscriptionmanager.exception.OrganisationNotFoundException;
 import com.example.subscriptionmanager.exception.UserNotFoundException;
 import com.example.subscriptionmanager.organisation.Organisation;
@@ -53,15 +54,47 @@ public class UserService {
 
     @Transactional
     public UserResponse changeRole(Long userId,Long organisationId,ChangeRoleRequest roleRequest){
-        Optional<User> userOptional=userRepository.findByIdAndOrganisation_Id(userId,organisationId);
+        Optional<User> userOptional=userRepository.findByIdAndOrganisation_IdAndActiveIsTrue(userId,organisationId);
 
         if(userOptional.isEmpty()){
             throw new UserNotFoundException();
         }
 
         User user=userOptional.get();
+        if(roleRequest.getRole()!=Role.ADMIN){
+            checkNotLastActiveAdmin(user);
+        }
+
         user.changeRole(roleRequest.getRole());
 
         return new UserResponse(user.getId(), user.getName(), user.getEmail(),user.getRole(),user.getOrganisation().getId());
     }
+
+    @Transactional
+    public void removeUser(Long id,Long organisationId){
+        Optional<User> userOptional=userRepository.findByIdAndOrganisation_IdAndActiveIsTrue(id,organisationId);
+
+        if(userOptional.isEmpty()){
+            throw new UserNotFoundException();
+        }
+
+        User user=userOptional.get();
+        checkNotLastActiveAdmin(user);
+        user.deactivate();
+    }
+
+
+    private void checkNotLastActiveAdmin(User user){
+        if(!user.isActive() || user.getRole()!=Role.ADMIN){
+            return;
+        }
+
+        Long activeAdmins=userRepository.countByOrganisation_IdAndRoleAndActiveIsTrue(
+                user.getOrganisation().getId(),user.getRole());
+
+        if(activeAdmins<=1){
+            throw new LastAdminException();
+        }
+    }
+
 }

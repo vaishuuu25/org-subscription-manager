@@ -88,4 +88,19 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.status(status).body(errorResponse);
     }
+
+    @ExceptionHandler(LastAdminException.class)
+    public ResponseEntity<ErrorResponse> handleLastAdminException(LastAdminException ex){
+        HttpStatus status=HttpStatus.CONFLICT;
+        Map<String,String> details=new HashMap<>();
+
+        ErrorResponse errorResponse=new ErrorResponse(
+                status.value(),
+                status.getReasonPhrase(),
+                ex.getMessage(),
+                details
+        );
+
+        return ResponseEntity.status(status).body(errorResponse);
+    }
 }

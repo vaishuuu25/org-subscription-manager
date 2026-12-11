@@ -16,4 +16,9 @@ public interface UserRepository extends JpaRepository<User,Long> {
         List<User> findAllByOrganisation_Id(Long id);
 
         Optional<User> findByIdAndOrganisation_Id(Long id,Long organisationId);
+
+        Long countByOrganisation_IdAndRoleAndActiveIsTrue(Long organisationId,Role role);
+
+        Optional<User> findByIdAndOrganisation_IdAndActiveIsTrue(Long id,Long organisationId);
+
 }

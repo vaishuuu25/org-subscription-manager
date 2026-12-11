@@ -20,6 +20,7 @@ public class SecurityConfig {
             auth.requestMatchers("/login","/register","/error").permitAll();
             auth.requestMatchers(HttpMethod.POST,"/users").hasAuthority("ROLE_ADMIN");
             auth.requestMatchers(HttpMethod.PATCH,"/users/*").hasAuthority("ROLE_ADMIN");
+            auth.requestMatchers(HttpMethod.DELETE,"/users/*").hasAuthority("ROLE_ADMIN");
             auth.anyRequest().authenticated();
         }
         );

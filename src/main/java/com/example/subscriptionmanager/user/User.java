@@ -31,6 +31,8 @@ public class User {
     @Enumerated(value = EnumType.STRING)
     private Role role;
 
+    @Column(nullable = false)
+    private boolean active=true;
 
     @Column(nullable = false,updatable = false)
     private LocalDateTime createdAt;
@@ -81,6 +83,17 @@ public class User {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void deactivate() {
+        if(!this.active){
+            throw new IllegalStateException("User "+this.id+" is already deactivated");
+        }
+        this.active = false;
     }
 
     @PrePersist
