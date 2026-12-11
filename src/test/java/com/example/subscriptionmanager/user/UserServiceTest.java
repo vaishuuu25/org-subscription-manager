@@ -3,6 +3,7 @@ package com.example.subscriptionmanager.user;
 
 import com.example.subscriptionmanager.exception.EmailAlreadyExistsException;
 import com.example.subscriptionmanager.exception.OrganisationNotFoundException;
+import com.example.subscriptionmanager.exception.UserNotFoundException;
 import com.example.subscriptionmanager.organisation.Organisation;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
@@ -126,5 +127,47 @@ public class UserServiceTest {
         assertEquals("hash-pw",savedUser.getPasswordHash());
         assertNotEquals("Welcome123",savedUser.getPasswordHash());
 
+    }
+
+    @Test
+    void changeRole_whenUserNotInOrganisation_throwsUserNotFoundException(){
+        // arrange the request
+        ChangeRoleRequest roleRequest=new ChangeRoleRequest();
+        roleRequest.setRole(Role.ADMIN);
+
+        // stub
+        when(userRepository.findByIdAndOrganisation_Id(5L,9L)).thenReturn(Optional.empty());
+
+        // assert
+
+        assertThrows(UserNotFoundException.class,
+                ()-> userService.changeRole(5L,9L,roleRequest)
+        );
+    }
+
+    @Test
+    void changeRole_whenUserInOrganisation_changesRole(){
+        // arrange the request
+        ChangeRoleRequest roleRequest=new ChangeRoleRequest();
+        roleRequest.setRole(Role.ADMIN);
+
+        // stub
+        when(userRepository.findByIdAndOrganisation_Id(5L,9L)).thenReturn(Optional.of(user));
+        when(user.getId()).thenReturn(5L);
+        when(user.getName()).thenReturn("Test Member");
+        when(user.getEmail()).thenReturn("member2@example.com");
+        when(user.getRole()).thenReturn(Role.ADMIN);
+        when(user.getOrganisation()).thenReturn(organisation);
+        when(organisation.getId()).thenReturn(9L);
+
+        UserResponse userResponse=userService.changeRole(5L,9L,roleRequest);
+
+        verify(user).changeRole(Role.ADMIN);
+
+        assertEquals(5L,userResponse.getId());
+        assertEquals("Test Member",userResponse.getName());
+        assertEquals("member2@example.com",userResponse.getEmail());
+        assertEquals(Role.ADMIN,userResponse.getRole());
+        assertEquals(9L,userResponse.getOrganisationId());
     }
 }

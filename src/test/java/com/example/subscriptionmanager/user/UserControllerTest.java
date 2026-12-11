@@ -6,16 +6,15 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
+import static org.assertj.core.api.BDDAssertions.and;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -120,6 +119,7 @@ public class UserControllerTest {
                   "temporaryPassword": "Welcome123"
                 }
                 """;
+
         mockMvc.perform(
                 MockMvcRequestBuilders.post("/users")
                         .content(json)
@@ -129,5 +129,57 @@ public class UserControllerTest {
                 .andExpect(status().isForbidden());
 
         verifyNoInteractions(userService);
+    }
+
+    @Test
+    void changeRole_whenCallerIsMember_returns403AndServiceNotCalled() throws Exception {
+        // arrange
+        String token= jwtUtil.generateToken(1L,9L,Role.MEMBER);
+
+        String json = """
+               {
+                  "role":"ADMIN"
+               }
+               """;
+
+        mockMvc.perform(MockMvcRequestBuilders.patch("/users/5")
+                        .content(json)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization","Bearer "+token)
+                )
+        .andExpect(status().isForbidden());
+
+        verifyNoInteractions(userService);
+    }
+
+    @Test
+    void changeRole_whenCallerIsAdmin_returns200AndUpdatedUser() throws Exception {
+        // arrange
+        String token= jwtUtil.generateToken(1L,9L,Role.ADMIN);
+
+        String json = """
+               {
+                  "role":"ADMIN"
+               }
+               """;
+
+
+        UserResponse userResponse = new UserResponse(5L, "Test Member",
+                "member2@example.com", Role.ADMIN, 9L);
+
+        when(userService.changeRole(eq(5L),eq(9L),any(ChangeRoleRequest.class))).thenReturn(userResponse);
+
+        mockMvc.perform(MockMvcRequestBuilders.patch("/users/5")
+                        .content(json)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization","Bearer "+token)
+                )
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(5))
+                .andExpect(jsonPath("$.email").value("member2@example.com"))
+                .andExpect(jsonPath("$.name").value("Test Member"))
+                .andExpect(jsonPath("$.role").value("ADMIN"))
+                .andExpect(jsonPath("$.organisationId").value(9));
+
     }
 }
