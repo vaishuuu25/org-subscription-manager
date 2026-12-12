@@ -21,4 +21,6 @@ public interface UserRepository extends JpaRepository<User,Long> {
 
         Optional<User> findByIdAndOrganisation_IdAndActiveIsTrue(Long id,Long organisationId);
 
+        Optional<User> findByEmailAndActiveIsTrue(String email);
+
 }

@@ -24,7 +24,7 @@ public class LoginService {
 
 
     public String loginUser(LoginRequest loginRequest){
-        Optional<User> optionalUser=userRepository.findByEmail(loginRequest.getEmail());
+        Optional<User> optionalUser=userRepository.findByEmailAndActiveIsTrue(loginRequest.getEmail());
         if(!optionalUser.isPresent()){
             throw new InvalidEmailOrPasswordException();
         }
