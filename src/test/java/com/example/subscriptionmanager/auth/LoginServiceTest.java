@@ -52,7 +52,7 @@ public class LoginServiceTest {
         ReflectionTestUtils.setField(organisation,"id",9L);
         ReflectionTestUtils.setField(userRequest,"id",5L);
 
-        when(userRepository.findByEmail("dummy@gmail.com")).thenReturn(Optional.of(userRequest));
+        when(userRepository.findByEmailAndActiveIsTrue("dummy@gmail.com")).thenReturn(Optional.of(userRequest));
         when(passwordEncoder.matches(loginRequest.getPassword(),userRequest.getPasswordHash())).thenReturn(true);
         when(jwtUtil.generateToken(userRequest.getId(),userRequest.getOrganisation().getId(),userRequest.getRole())).thenReturn(expectedToken);
 
@@ -74,7 +74,7 @@ public class LoginServiceTest {
         loginRequest.setPassword("dummy");
 
 
-        when(userRepository.findByEmail("doesnotexists@gmail.com"))
+        when(userRepository.findByEmailAndActiveIsTrue("doesnotexists@gmail.com"))
                 .thenReturn(Optional.empty());
 
 
@@ -96,7 +96,7 @@ public class LoginServiceTest {
         Organisation organisation=new Organisation("org1",Currency.getInstance("INR"));
         User user=new User("dummy","dummy@gmail.com","password",organisation);
 
-        when(userRepository.findByEmail("dummy@gmail.com")).thenReturn(Optional.of(user));
+        when(userRepository.findByEmailAndActiveIsTrue("dummy@gmail.com")).thenReturn(Optional.of(user));
         when(passwordEncoder.matches(loginRequest.getPassword(), user.getPasswordHash())).thenReturn(false);
 
         assertThrows(InvalidEmailOrPasswordException.class,
@@ -104,5 +104,20 @@ public class LoginServiceTest {
 
         verify(jwtUtil,never()).generateToken(any(),any(),any());
 
+    }
+
+    @Test
+    void loginUser_whenUserIsInactive_throwsInvalidEmailOrPasswordException(){
+        // arrange
+        LoginRequest loginRequest=new LoginRequest();
+        loginRequest.setEmail("dummy@gmail.com");
+        loginRequest.setPassword("password");
+
+        when(userRepository.findByEmailAndActiveIsTrue("dummy@gmail.com")).thenReturn(Optional.empty());
+
+        assertThrows(InvalidEmailOrPasswordException.class,
+                ()->loginService.loginUser(loginRequest));
+
+        verify(passwordEncoder,never()).matches(any(),any());
     }
 }
