@@ -1,6 +1,7 @@
 package com.example.subscriptionmanager.user;
 
 import com.example.subscriptionmanager.exception.EmailAlreadyExistsException;
+import com.example.subscriptionmanager.exception.UserNotFoundException;
 import com.example.subscriptionmanager.security.JwtUtil;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -192,5 +193,64 @@ public class UserControllerTest {
                 .andExpect(status().isForbidden());
 
         verifyNoInteractions(userService);
+    }
+
+
+    @Test
+    void removeUser_whenCallerIsAdmin_returns204AndCallsServiceWithOrganisationFromToken() throws Exception {
+        String token = jwtUtil.generateToken(1L, 9L, Role.ADMIN);
+
+        mockMvc.perform(MockMvcRequestBuilders.delete("/users/5")
+                .header("Authorization","Bearer "+token))
+                .andExpect(status().isNoContent());
+
+        verify(userService).removeUser(5L,9L);
+    }
+
+    @Test
+    void removeUser_whenUserNotFound_returns404() throws Exception {
+        String token=jwtUtil.generateToken(1L,9L,Role.ADMIN);
+
+        doThrow(new UserNotFoundException()).when(userService).removeUser(5L,9L);
+
+        mockMvc.perform(MockMvcRequestBuilders.delete("/users/5")
+                .header("Authorization","Bearer "+token))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("User not found"));
+
+    }
+
+    @Test
+    void removeUser_whenNoToken_returns401AndServiceNotCalled() throws Exception {
+            mockMvc.perform(
+                            MockMvcRequestBuilders.delete("/users/5")
+                    )
+                    .andExpect(status().isUnauthorized());
+
+            verifyNoInteractions(userService);
+    }
+
+    @Test
+    void changeRole_whenUserNotFound_returns404() throws Exception {
+        // arrange
+        String token= jwtUtil.generateToken(1L,9L,Role.ADMIN);
+
+        String json = """
+               {
+                  "role":"ADMIN"
+               }
+               """;
+
+
+        when(userService.changeRole(eq(5L),eq(9L),any(ChangeRoleRequest.class))).thenThrow(new UserNotFoundException());
+
+        mockMvc.perform(MockMvcRequestBuilders.patch("/users/5")
+                        .content(json)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization","Bearer "+token)
+                )
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("User not found"));
+
     }
 }
