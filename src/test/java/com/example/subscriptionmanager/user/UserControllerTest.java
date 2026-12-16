@@ -1,6 +1,7 @@
 package com.example.subscriptionmanager.user;
 
 import com.example.subscriptionmanager.exception.EmailAlreadyExistsException;
+import com.example.subscriptionmanager.exception.LastAdminException;
 import com.example.subscriptionmanager.exception.UserNotFoundException;
 import com.example.subscriptionmanager.security.JwtUtil;
 import org.junit.jupiter.api.Test;
@@ -252,5 +253,83 @@ public class UserControllerTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("User not found"));
 
+    }
+
+    @Test
+    void removeUser_whenLastAdmin_returns409() throws Exception {
+        String token=jwtUtil.generateToken(1L,9L, Role.ADMIN);
+
+        doThrow(new LastAdminException()).when(userService).removeUser(1L,9L);
+
+        mockMvc.perform(MockMvcRequestBuilders.delete("/users/1")
+                .header("Authorization","Bearer "+token))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("The last admin of an organisation cannot be removed or demoted"));
+    }
+
+    @Test
+    void changeRole_whenLastAdmin_returns409() throws Exception {
+        // arrange
+        String token= jwtUtil.generateToken(1L,9L,Role.ADMIN);
+
+        String json = """
+               {
+                  "role":"MEMBER"
+               }
+               """;
+
+        when(userService.changeRole(eq(1L),eq(9L),any(ChangeRoleRequest.class))).thenThrow(new LastAdminException());
+
+        mockMvc.perform(MockMvcRequestBuilders.patch("/users/1")
+                        .content(json)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization","Bearer "+token)
+                )
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("The last admin of an organisation cannot be removed or demoted"));
+    }
+
+    @Test
+    void changeRole_whenRoleMissing_returns400() throws Exception {
+        // arrange
+        String token= jwtUtil.generateToken(1L,9L,Role.ADMIN);
+
+        String json = """
+               {
+               
+               }
+               """;
+        mockMvc.perform(
+                        MockMvcRequestBuilders.patch("/users/5")
+                                .content(json)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .header("Authorization","Bearer "+token)
+                )
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Validation Failed"));
+
+        verifyNoInteractions(userService);
+    }
+
+    @Test
+    void changeRole_whenRoleIsInvalid_returns400() throws Exception {
+        // arrange
+        String token= jwtUtil.generateToken(1L,9L,Role.ADMIN);
+
+        String json = """
+               {
+                    "role":"BOSS"
+               }
+               """;
+
+        mockMvc.perform(
+                        MockMvcRequestBuilders.patch("/users/5")
+                                .content(json)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .header("Authorization","Bearer "+token)
+                )
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(userService);
     }
 }
