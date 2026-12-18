@@ -1,8 +1,12 @@
 package com.example.subscriptionmanager.exception;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -12,6 +16,8 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log= LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex){
@@ -100,6 +106,40 @@ public class GlobalExceptionHandler {
                 ex.getMessage(),
                 details
         );
+
+        return ResponseEntity.status(status).body(errorResponse);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleHttpMessageNotReadableException(HttpMessageNotReadableException ex){
+        HttpStatus status=HttpStatus.BAD_REQUEST;
+        Map<String,String> details=new HashMap<>();
+
+        ErrorResponse errorResponse=new ErrorResponse(
+                status.value(),
+                status.getReasonPhrase(),
+                "Invalid request body",
+                details
+        );
+
+        log.warn("Unreadable request body: {}",ex.getMessage());
+        return ResponseEntity.status(status).body(errorResponse);
+    }
+
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleUnexpected(Exception ex){
+        HttpStatus status=HttpStatus.INTERNAL_SERVER_ERROR;
+        Map<String,String> details=new HashMap<>();
+
+        ErrorResponse errorResponse=new ErrorResponse(
+                status.value(),
+                status.getReasonPhrase(),
+                "Something went wrong. Please try again later.",
+                details
+        );
+
+        log.error("Unexpected error",ex);
 
         return ResponseEntity.status(status).body(errorResponse);
     }

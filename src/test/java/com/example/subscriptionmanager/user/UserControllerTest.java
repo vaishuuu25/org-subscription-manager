@@ -326,8 +326,32 @@ public class UserControllerTest {
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .header("Authorization","Bearer "+token)
                 )
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Invalid request body"));
 
         verifyNoInteractions(userService);
+    }
+
+    @Test
+    void createUser_whenUnexpectedErrorOccurs_returns500() throws Exception {
+        String token= jwtUtil.generateToken(1L,9L,Role.ADMIN);
+
+        String json = """
+                {
+                  "name": "Test Member",
+                  "email": "member2@example.com",
+                  "temporaryPassword": "Welcome123"
+                }
+                """;
+
+        when(userService.createUser(any(CreateUserRequest.class),eq(9L))).thenThrow(new RuntimeException("could not connect to database at 10.0.0.5"));
+        mockMvc.perform(
+                        MockMvcRequestBuilders.post("/users")
+                                .content(json)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .header("Authorization","Bearer "+ token)
+                )
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.message").value("Something went wrong. Please try again later."));
     }
 }
