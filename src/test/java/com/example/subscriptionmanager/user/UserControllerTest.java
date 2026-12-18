@@ -354,4 +354,69 @@ public class UserControllerTest {
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.message").value("Something went wrong. Please try again later."));
     }
+
+    @Test
+    void createUser_whenNoToken_returns401WithErrorBody() throws Exception {
+        String json = """
+                {
+                  "name": "Test Member",
+                  "email": "member2@example.com",
+                  "temporaryPassword": "Welcome123"
+                }
+                """;
+        mockMvc.perform(
+                MockMvcRequestBuilders.post("/users")
+                        .content(json)
+                        .contentType(MediaType.APPLICATION_JSON)
+
+        )
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.error").value("Unauthorized"))
+                .andExpect(jsonPath("$.message").value("Authentication required"));
+    }
+
+    @Test
+    void createUser_whenTokenIsInvalid_returns401WithErrorBody() throws Exception {
+        String token= jwtUtil.generateToken(1L,9L,Role.ADMIN);
+        String json = """
+                {
+                  "name": "Test Member",
+                  "email": "member2@example.com",
+                  "temporaryPassword": "Welcome123"
+                }
+                """;
+        mockMvc.perform(
+                        MockMvcRequestBuilders.post("/users")
+                                .content(json)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .header("Authorization","Bearer not-a-real-token")
+
+                )
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.error").value("Unauthorized"))
+                .andExpect(jsonPath("$.message").value("Authentication required"));
+    }
+
+    @Test
+    void createUser_whenCallerIsMember_returns403WithErrorBody() throws Exception {
+        String token= jwtUtil.generateToken(1L,9L,Role.MEMBER);
+        String json = """
+                {
+                  "name": "Test Member",
+                  "email": "member2@example.com",
+                  "temporaryPassword": "Welcome123"
+                }
+                """;
+        mockMvc.perform(
+                        MockMvcRequestBuilders.post("/users")
+                                .content(json)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .header("Authorization","Bearer "+token)
+
+                )
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("Forbidden"))
+                .andExpect(jsonPath("$.message").value("Access denied"));
+
+    }
 }
