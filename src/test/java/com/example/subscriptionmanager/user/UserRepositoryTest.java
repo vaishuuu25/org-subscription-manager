@@ -27,6 +27,7 @@ public class UserRepositoryTest {
         void saveUser_thenFindById_returnsSameUser(){
             Organisation org1=new Organisation("Org1", Currency.getInstance("INR"));
             entityManager.persist(org1);
+
             User user=new User("Anny","annyhathaway@example.com","12345",org1);
             userRepository.save(user);
 
