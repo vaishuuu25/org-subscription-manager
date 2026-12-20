@@ -400,6 +400,7 @@ public class UserControllerTest {
     @Test
     void createUser_whenCallerIsMember_returns403WithErrorBody() throws Exception {
         String token= jwtUtil.generateToken(1L,9L,Role.MEMBER);
+
         String json = """
                 {
                   "name": "Test Member",
@@ -418,5 +419,19 @@ public class UserControllerTest {
                 .andExpect(jsonPath("$.error").value("Forbidden"))
                 .andExpect(jsonPath("$.message").value("Access denied"));
 
+    }
+
+    @Test
+    void unknownUrl_whenAuthenticated_returns404WithErrorBody() throws Exception {
+        String token= jwtUtil.generateToken(1L,9L,Role.ADMIN);
+
+        mockMvc.perform(
+                        MockMvcRequestBuilders.get("/no-such-page")
+                                .header("Authorization","Bearer "+token)
+
+                )
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("Not Found"))
+                .andExpect(jsonPath("$.message").value("Resource not found"));
     }
 }
