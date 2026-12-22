@@ -118,6 +118,96 @@ public class AuthFlowIntegrationTest {
                 .andExpect(jsonPath("$.token").isNotEmpty());
     }
 
+    @Test
+    void registerTwiceWithSameEmail_returns409WithErrorBody() throws Exception {
+        registerAndLoginAdmin();
+
+        String registerJson = """
+            {
+               "userName": "Flow Admin",
+               "email": "flow.admin@flow-test.example.com",
+               "password": "Welcome123",
+               "organisationName": "Flow Test Org",
+               "currency": "INR"
+             }
+            """;
+        mockMvc.perform(MockMvcRequestBuilders.post("/register")
+                        .content(registerJson)
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.error").value("Conflict"))
+                .andExpect(jsonPath("$.message").value("User with email flow.admin@flow-test.example.com already exists."));
+
+    }
+
+    @Test
+    void removedUserTriesToLogin_isRejected() throws Exception {
+        // admin registers and logs in
+        String token=registerAndLoginAdmin();
+
+        // admin registers a user
+        String json= """
+                {
+                  "name": "Flow Member",
+                  "email": "flow.member@flow-test.example.com",
+                  "temporaryPassword": "Welcome123"
+                }
+                """;
+        MvcResult loginResult=mockMvc.perform(MockMvcRequestBuilders.post("/users")
+                        .content(json)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization","Bearer "+token)
+                )
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        String content=loginResult.getResponse().getContentAsString();
+        Integer userId=JsonPath.read(content,"$.id");
+
+        // admin deletes the user
+
+        mockMvc.perform(MockMvcRequestBuilders.delete("/users/"+userId)
+                .header("Authorization","Bearer "+token))
+                .andExpect(status().isNoContent());
+
+        // deleted user logs in
+
+        json= """
+                {
+                  "email": "flow.member@flow-test.example.com",
+                  "password": "Welcome123"
+                }
+                """;
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/login")
+                .content(json)
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.error").value("Unauthorized"))
+                .andExpect(jsonPath("$.message").value("Invalid email or password"));
+
+    }
+
+    @Test
+    void loginWithUnknownEmail_isRejected() throws Exception {
+        // login
+        String json= """
+                {
+                  "email": "nobody@flow-test.example.com",
+                  "password": "Welcome123"
+                }
+                """;
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/login")
+                        .content(json)
+                        .contentType(MediaType.APPLICATION_JSON)
+                )
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.error").value("Unauthorized"))
+                .andExpect(jsonPath("$.message").value("Invalid email or password"));
+
+    }
 
     private String registerAndLoginAdmin() throws Exception {
         String registerJson = """
@@ -150,4 +240,5 @@ public class AuthFlowIntegrationTest {
 
         return JsonPath.read(loginResult.getResponse().getContentAsString(), "$.token");
     }
+
 }
