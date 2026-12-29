@@ -38,6 +38,8 @@ public class CreateSubscriptionRequest {
     @NotNull
     private Boolean autoRenew;
 
+    private Long ownerId;
+
     public String getVendor() {
         return vendor;
     }
@@ -108,5 +110,13 @@ public class CreateSubscriptionRequest {
 
     public void setAutoRenew(Boolean autoRenew) {
         this.autoRenew = autoRenew;
+    }
+
+    public Long getOwnerId() {
+        return ownerId;
+    }
+
+    public void setOwnerId(Long ownerId) {
+        this.ownerId = ownerId;
     }
 }
