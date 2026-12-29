@@ -80,6 +80,35 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(status).body(errorResponse);
     }
 
+    @ExceptionHandler(OrganisationNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleOrganisationNotFound(OrganisationNotFoundException ex){
+        HttpStatus status=HttpStatus.NOT_FOUND;
+        Map<String,String> details=new HashMap<>();
+
+        ErrorResponse errorResponse=new ErrorResponse(
+                status.value(),
+                status.getReasonPhrase(),
+                ex.getMessage(),
+                details
+        );
+        return ResponseEntity.status(status).body(errorResponse);
+    }
+
+    @ExceptionHandler(ForbiddenException.class)
+    public ResponseEntity<ErrorResponse> handleForbidden(ForbiddenException ex){
+        HttpStatus status=HttpStatus.FORBIDDEN;
+        Map<String,String> details=new HashMap<>();
+
+        ErrorResponse errorResponse=new ErrorResponse(
+                status.value(),
+                status.getReasonPhrase(),
+                ex.getMessage(),
+                details
+        );
+        return ResponseEntity.status(status).body(errorResponse);
+    }
+
+
     @ExceptionHandler(InvalidEmailOrPasswordException.class)
     public ResponseEntity<ErrorResponse> handleInvalidEmailOrPassword(InvalidEmailOrPasswordException ex){
         HttpStatus status=HttpStatus.UNAUTHORIZED;
