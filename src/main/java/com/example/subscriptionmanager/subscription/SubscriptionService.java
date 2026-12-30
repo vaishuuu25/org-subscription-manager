@@ -41,7 +41,7 @@ public class SubscriptionService {
             ownerIdToLookUp = subscriptionRequest.getOwnerId();
         }
 
-        // 2. (the lookup of the owner and the organisation come next)
+        // 2. (the lookup of the owner and the organisation)
 
         Optional<User> userOptional = userRepository.findByIdAndOrganisation_IdAndActiveIsTrue(
                 ownerIdToLookUp,
