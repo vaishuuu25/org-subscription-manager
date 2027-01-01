@@ -136,6 +136,8 @@ public class SubscriptionServiceTest {
             Subscription first=new Subscription();
             first.setVendor("Asana");
             first.setOwner(caller);
+            first.setRenewalDate(LocalDate.of(2027, 3, 18));
+            first.setNoticePeriodDays(30);
 
             Subscription second=new Subscription();
             second.setVendor("Slack");
@@ -153,6 +155,7 @@ public class SubscriptionServiceTest {
             assertEquals("Asana",result.getContent().get(0).getVendor());
             assertEquals(25,result.getTotalElements());
             assertEquals(3,result.getTotalPages());
+            assertEquals(LocalDate.of(2027, 2, 16), result.getContent().get(0).getCancelByDate());
 
         }
 

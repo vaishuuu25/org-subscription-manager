@@ -103,4 +103,8 @@ public class SubscriptionResponse {
                 subscription.getOwner().getName()
         );
     }
+
+    public LocalDate getCancelByDate() {
+        return CancelByDate.calculate(renewalDate, noticePeriodDays);
+    }
 }
