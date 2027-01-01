@@ -1,19 +1,12 @@
 package com.example.subscriptionmanager.subscription;
 
-
 import com.example.subscriptionmanager.security.AuthenticatedUser;
 import com.example.subscriptionmanager.security.CurrentUser;
 import com.example.subscriptionmanager.user.Role;
-import com.example.subscriptionmanager.user.User;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import java.net.http.HttpResponse;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping()
@@ -32,5 +25,13 @@ public class SubscriptionController {
         Role role=currentUser.getRole();
         SubscriptionResponse subscriptionResponse=subscriptionService.createSubscription(subscriptionRequest,userId,organisationId,role);
         return ResponseEntity.status(HttpStatus.CREATED).body(subscriptionResponse);
+    }
+
+    @GetMapping("/subscriptions")
+    public ResponseEntity<PageResponse<SubscriptionResponse>> getSubscriptions(@RequestParam(defaultValue = "0") int page,@RequestParam(defaultValue = "10" ) int size){
+        AuthenticatedUser currentUser=CurrentUser.get();
+        Long organisationId= currentUser.getOrganisationId();
+        PageResponse<SubscriptionResponse> subscriptionPageResponse=subscriptionService.listSubscriptions(organisationId,page,size);
+        return ResponseEntity.status(HttpStatus.OK).body(subscriptionPageResponse);
     }
 }

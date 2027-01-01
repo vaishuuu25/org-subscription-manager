@@ -14,10 +14,15 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.test.util.ReflectionTestUtils;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Currency;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -111,6 +116,46 @@ public class SubscriptionServiceTest {
         verify(subscriptionRepository, never()).save(any(Subscription.class));
     }
 
+    @Test
+    void listSubscriptions_whenSizeIsTooBig_usesTheMaximumSize(){
+        int pageNo=0;
+        int size=1000;
+
+        when(subscriptionRepository.findByOrganisation_Id(eq(ORGANISATION_ID), any(Pageable.class))).thenReturn(Page.empty());
+
+        PageResponse<SubscriptionResponse> subscriptionResponse=subscriptionService.listSubscriptions(organisation.getId(),pageNo,size);
+
+        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+        verify(subscriptionRepository).findByOrganisation_Id(eq(ORGANISATION_ID),captor.capture());
+
+        assertEquals(50,captor.getValue().getPageSize());
+    }
+
+        @Test
+        void listSubscriptions_returnsTheRowsAndPageNumbers(){
+            Subscription first=new Subscription();
+            first.setVendor("Asana");
+            first.setOwner(caller);
+
+            Subscription second=new Subscription();
+            second.setVendor("Slack");
+            second.setOwner(caller);
+
+            Page<Subscription> page=new PageImpl<>(List.of(first,second), PageRequest.of(1,10), 25);
+
+            when(subscriptionRepository.findByOrganisation_Id(eq(ORGANISATION_ID), any(Pageable.class))).thenReturn(page);
+
+            PageResponse<SubscriptionResponse> result=subscriptionService.listSubscriptions(ORGANISATION_ID,1,10);
+
+            verify(subscriptionRepository).findByOrganisation_Id(eq(ORGANISATION_ID), any(Pageable.class));
+
+            assertEquals(2,result.getContent().size());
+            assertEquals("Asana",result.getContent().get(0).getVendor());
+            assertEquals(25,result.getTotalElements());
+            assertEquals(3,result.getTotalPages());
+
+        }
+
     @BeforeEach
     void setUp() {
         organisation = new Organisation("Acme", Currency.getInstance("INR"));
@@ -123,6 +168,7 @@ public class SubscriptionServiceTest {
         ReflectionTestUtils.setField(otherUser, "id", OTHER_USER_ID);
 
     }
+
 
     private CreateSubscriptionRequest validRequest() {
         CreateSubscriptionRequest request = new CreateSubscriptionRequest();
@@ -145,5 +191,6 @@ public class SubscriptionServiceTest {
             return saved;
         });
     }
+
 
 }

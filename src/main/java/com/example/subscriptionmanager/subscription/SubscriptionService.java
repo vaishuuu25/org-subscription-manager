@@ -8,9 +8,15 @@ import com.example.subscriptionmanager.organisation.OrganisationRepository;
 import com.example.subscriptionmanager.user.Role;
 import com.example.subscriptionmanager.user.User;
 import com.example.subscriptionmanager.user.UserRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -19,6 +25,9 @@ public class SubscriptionService {
     private final UserRepository userRepository;
     private final OrganisationRepository organisationRepository;
     private final SubscriptionRepository subscriptionRepository;
+
+    private static final int PAGE_DEFAULT_SIZE=10;
+    private static final int MAX_SIZE=50;
 
     public SubscriptionService(UserRepository userRepository,OrganisationRepository organisationRepository,SubscriptionRepository subscriptionRepository){
         this.userRepository=userRepository;
@@ -90,6 +99,30 @@ public class SubscriptionService {
         SubscriptionResponse subscriptionResponse=SubscriptionResponse.from(savedSubscription);
         return subscriptionResponse;
 
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<SubscriptionResponse> listSubscriptions(Long organisationId,int pageNo,int size){
+        int safePageNo=pageNo,safeSize=size;
+        if(safePageNo<0){
+            safePageNo=0;
+        }
+        if(safeSize<1){
+            safeSize=PAGE_DEFAULT_SIZE;
+        }
+        else if(safeSize>MAX_SIZE){
+            safeSize=MAX_SIZE;
+        }
+
+        Sort sort=Sort.by("vendor").and(Sort.by("id").ascending());
+        Pageable pageable= PageRequest.of(safePageNo,safeSize,sort);
+        Page<Subscription> subscriptionPage=subscriptionRepository.findByOrganisation_Id(organisationId,pageable);
+
+        List<SubscriptionResponse> subscriptionResponses=new ArrayList<>();
+        for(Subscription subscription:subscriptionPage.getContent()){
+            subscriptionResponses.add(SubscriptionResponse.from(subscription));
+        }
+        return new PageResponse<>(subscriptionResponses,safePageNo,safeSize,subscriptionPage.getTotalElements(),subscriptionPage.getTotalPages());
     }
 
 }
